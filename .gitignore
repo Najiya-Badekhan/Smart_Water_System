@@ -1,0 +1,4 @@
+.env
+water_system.db
+__pycache__/
+*.pyc

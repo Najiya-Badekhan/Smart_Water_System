@@ -1,0 +1,250 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Water Tanker - Admin</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body class="admin-page">
+
+<header class="dashboard-header">
+    <h1>💧 Smart Water Tanker</h1>
+    <p>Community Water Management System</p>
+</header>
+
+<main class="dashboard">
+
+    <!-- Statistics -->
+    <div class="stats-grid">
+        <div class="stat-card">
+            <span>Total Bookings</span>
+            <h2>{{ total }}</h2>
+        </div>
+
+        <div class="stat-card">
+            <span>Pending</span>
+            <h2>{{ pending }}</h2>
+        </div>
+
+        <div class="stat-card">
+            <span>Approved</span>
+            <h2>{{ approved }}</h2>
+        </div>
+
+        <div class="stat-card">
+            <span>Delivered</span>
+            <h2>{{ delivered }}</h2>
+        </div>
+
+        <div class="stat-card" style="border-left: 4px solid #dc2626;">
+            <span>Emergency Requests 🚨</span>
+            <h2 style="color: #dc2626;">{{ emergency }}</h2>
+        </div>
+    </div>
+
+    <!-- Notifications -->
+    <section class="info-card notification-section">
+        <h2>🔔 Admin Notifications</h2>
+        <button onclick="enableNotifications()">
+            🔔 Enable Desktop Notifications
+        </button>
+
+        {% if pending > 0 %}
+            <div class="notification alert-pending">
+                <strong>📩 New Booking Alert!</strong>
+                <p>You have {{ pending }} pending water request(s).</p>
+            </div>
+        {% else %}
+            <div class="notification alert-success">
+                <strong>✅ All Clear!</strong>
+                <p>No pending water requests.</p>
+            </div>
+        {% endif %}
+
+        {% if emergency > 0 %}
+            <div class="notification alert-emergency">
+                <strong>🚨 Emergency Alert!</strong>
+                <p>{{ emergency }} emergency request(s) need priority attention.</p>
+            </div>
+        {% endif %}
+    </section>
+
+    <!-- AI Prediction -->
+    <section class="info-card">
+        <h2>AI Water Demand Prediction</h2>
+        <h3>{{ predicted_demand }} Litres</h3>
+        <p>Estimated demand using the demonstration ML model.</p>
+    </section>
+
+    <!-- Water Monitoring -->
+    <section class="info-card">
+        <h2>Water Resource Monitoring</h2>
+
+        <p>Borewell Water Level: 75%</p>
+        <progress value="75" max="100"></progress>
+
+        <p>Community Tank Level: 60%</p>
+        <progress value="60" max="100"></progress>
+
+        <small>Simulated readings for project demonstration.</small>
+    </section>
+
+    <!-- Booking Requests -->
+    <section class="booking-section">
+        <div class="booking-heading">
+            <div>
+                <h2>Booking Requests</h2>
+                <p>View and manage community water bookings.</p>
+            </div>
+        </div>
+
+        {% if requests %}
+            {% for item in requests %}
+
+            <div class="booking-card"
+                 {% if item.request_type == 'Emergency' %}
+                 style="border: 2px solid #dc2626;"
+                 {% endif %}>
+
+                <div class="booking-top">
+                    <h3>Booking #{{ item.id }}</h3>
+                    <span class="booking-status status-{{ item.status|lower }}">
+                        {{ item.status }}
+                    </span>
+                </div>
+
+                {% if item.request_type == 'Emergency' %}
+                    <p style="color:#dc2626; font-weight:bold; margin:10px 0;">
+                        🚨 EMERGENCY REQUEST
+                    </p>
+                {% else %}
+                    <p style="color:#15803d; font-weight:bold; margin:10px 0;">
+                        NORMAL REQUEST
+                    </p>
+                {% endif %}
+
+                <div class="booking-details">
+                    <p><strong>Customer Name:</strong> {{ item.name }}</p>
+                    <p><strong>Phone Number:</strong> {{ item.mobile }}</p>
+                    <p><strong>Address:</strong> {{ item.address }}</p>
+                    <p><strong>Water Quantity:</strong> {{ item.quantity }}</p>
+                    <p><strong>Required Date:</strong> {{ item.required_date }}</p>
+                </div>
+
+                <div class="booking-actions">
+
+                    <!-- Update Status -->
+                    <div class="action-box">
+                        <h4>Update Booking Status</h4>
+
+                        <form action="/update_status/{{ item.id }}" method="POST">
+                            <select name="status" onchange="this.form.submit()">
+                                <option value="Pending" {% if item.status == 'Pending' %}selected{% endif %}>Pending</option>
+                                <option value="Approved" {% if item.status == 'Approved' %}selected{% endif %}>Approved</option>
+                                <option value="Delivered" {% if item.status == 'Delivered' %}selected{% endif %}>Delivered</option>
+                                <option value="Rejected" {% if item.status == 'Rejected' %}selected{% endif %}>Rejected</option>
+                            </select>
+                        </form>
+                    </div>
+
+                    <!-- Tanker Scheduling -->
+                    <div class="action-box">
+                        <h4>Tanker Booking Details</h4>
+
+                        <form action="/schedule_tanker/{{ item.id }}" method="POST">
+
+                            <select name="tanker_number" required>
+                                <option value="">Select Tanker</option>
+
+                                <option value="Tanker 1" {% if item.tanker_number == 'Tanker 1' %}selected{% endif %}>Tanker 1</option>
+                                <option value="Tanker 2" {% if item.tanker_number == 'Tanker 2' %}selected{% endif %}>Tanker 2</option>
+                                <option value="Tanker 3" {% if item.tanker_number == 'Tanker 3' %}selected{% endif %}>Tanker 3</option>
+                            </select>
+
+                            <input type="date" name="scheduled_date"
+                                   value="{{ item.scheduled_date or '' }}" required>
+
+                            <input type="time" name="scheduled_time"
+                                   value="{{ item.scheduled_time or '' }}" required>
+
+                            <button type="submit">Save Schedule</button>
+                        </form>
+
+                        {% if item.tanker_number %}
+                        <p class="scheduled-info">
+                            <strong>Assigned Tanker:</strong> {{ item.tanker_number }}<br>
+                            <strong>Delivery Date:</strong> {{ item.scheduled_date }}<br>
+                            <strong>Delivery Time:</strong> {{ item.scheduled_time }}
+                        </p>
+                        {% endif %}
+                    </div>
+
+                </div>
+            </div>
+
+            {% endfor %}
+        {% else %}
+            <p class="empty-message">No booking requests available.</p>
+        {% endif %}
+    </section>
+
+</main>
+
+<footer>
+    Smart Water Tanker | Community Water Management System
+</footer>
+
+<!-- DESKTOP NOTIFICATIONS -->
+<script>
+    let lastBookingCount = {{ total }};
+    async function enableNotifications() {
+    if (!("Notification" in window)) {
+        alert("Your browser does not support notifications.");
+        return;
+    }
+
+    const permission = await Notification.requestPermission();
+
+    if (permission === "granted") {
+        new Notification("💧 Smart Water Tanker", {
+            body: "Desktop notifications enabled successfully!"
+        });
+    } else {
+        alert("Notification permission was not granted.");
+    }
+}
+
+    if ("Notification" in window && Notification.permission === "default") {
+        Notification.requestPermission();
+    }
+
+    setInterval(async function () {
+        try {
+            const response = await fetch("/booking_count");
+            const data = await response.json();
+
+            if (data.total > lastBookingCount) {
+
+                if ("Notification" in window &&
+                    Notification.permission === "granted") {
+
+                    new Notification("💧 New Water Booking!", {
+                        body: "A new water request has been submitted."
+                    });
+                }
+
+                lastBookingCount = data.total;
+                location.reload();
+            }
+
+        } catch (error) {
+            console.log("Notification check failed:", error);
+        }
+    }, 10000);
+</script>
+
+</body>
+</html>

@@ -1,0 +1,81 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Track Water Booking</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+    <header class="dashboard-header">
+        <h1>💧 Track Your Water Booking</h1>
+        <p>Check your booking using your Booking ID</p>
+    </header>
+
+    <main class="dashboard">
+
+        <section class="info-card">
+
+            <h2>Booking Status Tracking</h2>
+
+            <form action="/track" method="POST">
+
+                <label>Enter Booking ID</label>
+
+                <input
+                    type="number"
+                    name="booking_id"
+                    placeholder="Example: 1"
+                    min="1"
+                    required
+                >
+
+                <button type="submit">Track Booking</button>
+
+            </form>
+
+            {% if searched %}
+
+                {% if booking %}
+
+                    <h3>Booking Found!</h3>
+
+                    <p><strong>Booking ID:</strong> #{{ booking.id }}</p>
+                    <p><strong>Name:</strong> {{ booking.name }}</p>
+                    <p><strong>Quantity:</strong> {{ booking.quantity }}</p>
+                    <p><strong>Required Date:</strong> {{ booking.required_date }}</p>
+                    <p><strong>Request Type:</strong> {{ booking.request_type }}</p>
+
+                    <h3>Current Booking Status:</h3>
+
+                    <span class="booking-status status-{{ booking.status|lower }}">
+                        {{ booking.status }}
+                    </span>
+
+                    {% if booking.tanker_number %}
+                        <p><strong>Assigned Tanker:</strong> {{ booking.tanker_number }}</p>
+                        <p><strong>Delivery Date:</strong> {{ booking.scheduled_date }}</p>
+                        <p><strong>Delivery Time:</strong> {{ booking.scheduled_time }}</p>
+                    {% endif %}
+
+                {% else %}
+
+                    <p>No booking found with this Booking ID.</p>
+
+                {% endif %}
+
+            {% endif %}
+
+            <p><a href="/">Back to Home</a></p>
+
+        </section>
+
+    </main>
+
+</body>
+</html>
