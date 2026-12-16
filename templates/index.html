@@ -43,28 +43,48 @@
             {% if success %}
                 <div style="
                     background: #dcfce7;
-                    border: 1px solid #16a34a;
-                    padding: 20px;
-                    border-radius: 10px;
+                    border: 2px solid #16a34a;
+                    padding: 22px;
+                    border-radius: 12px;
                     margin: 20px 0;
+                    text-align: center;
                 ">
 
-                    <h3 style="color: #166534;">
+                    <h2 style="color: #166534;">
                         ✅ Booking Submitted Successfully!
-                    </h3>
+                    </h2>
 
-                    <p>Your water request has been received.</p>
+                    <p>Your water request has been received successfully.</p>
 
-                    <h3 style="color: #166534;">
-                        Booking ID: #{{ booking_id }}
-                    </h3>
-
-                    <p>
-                        Please save your Booking ID
-                        for future reference.
+                    <p style="margin-top: 15px;">
+                        Your Booking ID is:
                     </p>
 
-                    <a href="/track">Track Your Booking</a>
+                    <h1 style="
+                        color: #166534;
+                        font-size: 35px;
+                        margin: 10px;
+                    ">
+                        #{{ booking_id }}
+                    </h1>
+
+                    <p>
+                        Please save this Booking ID.
+                        You will need it to check your booking status.
+                    </p>
+
+                    <a href="/track"
+                       style="
+                           display: inline-block;
+                           background: #166534;
+                           color: white;
+                           padding: 12px 22px;
+                           border-radius: 8px;
+                           text-decoration: none;
+                           margin-top: 15px;
+                       ">
+                        Track Your Booking
+                    </a>
 
                 </div>
             {% endif %}

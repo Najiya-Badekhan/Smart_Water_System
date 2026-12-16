@@ -4,8 +4,10 @@ import sqlite3
 from ai_model import predict_water_demand
 from telegram_config import send_telegram_notification
 from database import create_database
+
 app = Flask(__name__)
 create_database()
+
 
 def get_db_connection():
     conn = sqlite3.connect("water_system.db")
@@ -49,11 +51,9 @@ def submit():
     ))
 
     booking_id = cursor.lastrowid
-
     conn.commit()
     conn.close()
 
-    # TELEGRAM NOTIFICATION
     message = (
         "💧 NEW WATER BOOKING!\n\n"
         f"Booking ID: #{booking_id}\n"
@@ -79,7 +79,7 @@ def track_booking():
     searched = False
 
     if request.method == "POST":
-        booking_id = request.form["booking_id"]
+        booking_id = request.form["booking_id"].strip()
 
         conn = get_db_connection()
 
@@ -120,10 +120,7 @@ def admin():
     requests_data = conn.execute("""
         SELECT * FROM water_requests
         ORDER BY
-            CASE
-                WHEN request_type = 'Emergency' THEN 0
-                ELSE 1
-            END,
+            CASE WHEN request_type = 'Emergency' THEN 0 ELSE 1 END,
             id DESC
     """).fetchall()
 
@@ -143,9 +140,7 @@ def admin():
     else:
         predicted_demand = 0
 
-    total = conn.execute(
-        "SELECT COUNT(*) FROM water_requests"
-    ).fetchone()[0]
+    total = request_count
 
     pending = conn.execute(
         "SELECT COUNT(*) FROM water_requests WHERE status='Pending'"
@@ -208,13 +203,24 @@ def update_status(request_id):
 
 
 # TANKER SCHEDULING
+# Scheduled date automatically comes from customer's required date
 @app.route("/schedule_tanker/<int:request_id>", methods=["POST"])
 def schedule_tanker(request_id):
     tanker_number = request.form["tanker_number"]
-    scheduled_date = request.form["scheduled_date"]
     scheduled_time = request.form["scheduled_time"]
 
     conn = get_db_connection()
+
+    booking = conn.execute("""
+        SELECT required_date FROM water_requests
+        WHERE id = ?
+    """, (request_id,)).fetchone()
+
+    if booking is None:
+        conn.close()
+        return "Booking not found", 404
+
+    scheduled_date = booking["required_date"]
 
     conn.execute("""
         UPDATE water_requests

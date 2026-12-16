@@ -164,8 +164,7 @@
                                 <option value="Tanker 3" {% if item.tanker_number == 'Tanker 3' %}selected{% endif %}>Tanker 3</option>
                             </select>
 
-                            <input type="date" name="scheduled_date"
-                                   value="{{ item.scheduled_date or '' }}" required>
+                            <p><strong>Delivery Date:</strong> {{ item.required_date }}</p>
 
                             <input type="time" name="scheduled_time"
                                    value="{{ item.scheduled_time or '' }}" required>
@@ -200,22 +199,23 @@
 <!-- DESKTOP NOTIFICATIONS -->
 <script>
     let lastBookingCount = {{ total }};
+
     async function enableNotifications() {
-    if (!("Notification" in window)) {
-        alert("Your browser does not support notifications.");
-        return;
-    }
+        if (!("Notification" in window)) {
+            alert("Your browser does not support notifications.");
+            return;
+        }
 
-    const permission = await Notification.requestPermission();
+        const permission = await Notification.requestPermission();
 
-    if (permission === "granted") {
-        new Notification("💧 Smart Water Tanker", {
-            body: "Desktop notifications enabled successfully!"
-        });
-    } else {
-        alert("Notification permission was not granted.");
+        if (permission === "granted") {
+            new Notification("💧 Smart Water Tanker", {
+                body: "Desktop notifications enabled successfully!"
+            });
+        } else {
+            alert("Notification permission was not granted.");
+        }
     }
-}
 
     if ("Notification" in window && Notification.permission === "default") {
         Notification.requestPermission();
@@ -227,7 +227,6 @@
             const data = await response.json();
 
             if (data.total > lastBookingCount) {
-
                 if ("Notification" in window &&
                     Notification.permission === "granted") {
 

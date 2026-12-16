@@ -2,3 +2,4 @@
 water_system.db
 __pycache__/
 *.pyc
+get_chat_id.py

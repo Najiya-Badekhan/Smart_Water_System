@@ -14,7 +14,7 @@
 
     <header class="dashboard-header">
         <h1>💧 Track Your Water Booking</h1>
-        <p>Check your booking using your Booking ID</p>
+        <p>Check your booking status and delivery details</p>
     </header>
 
     <main class="dashboard">
@@ -43,35 +43,101 @@
 
                 {% if booking %}
 
-                    <h3>Booking Found!</h3>
+                    <hr>
 
-                    <p><strong>Booking ID:</strong> #{{ booking.id }}</p>
-                    <p><strong>Name:</strong> {{ booking.name }}</p>
-                    <p><strong>Quantity:</strong> {{ booking.quantity }}</p>
-                    <p><strong>Required Date:</strong> {{ booking.required_date }}</p>
-                    <p><strong>Request Type:</strong> {{ booking.request_type }}</p>
+                    <h2>✅ Booking Found!</h2>
 
-                    <h3>Current Booking Status:</h3>
+                    <div class="booking-details">
 
-                    <span class="booking-status status-{{ booking.status|lower }}">
-                        {{ booking.status }}
-                    </span>
+                        <p><strong>Booking ID:</strong> #{{ booking.id }}</p>
+
+                        <p><strong>Customer Name:</strong> {{ booking.name }}</p>
+
+                        <p><strong>Water Quantity:</strong> {{ booking.quantity }}</p>
+
+                        <p><strong>Required Date:</strong> {{ booking.required_date }}</p>
+
+                        <p><strong>Request Type:</strong> {{ booking.request_type }}</p>
+
+                    </div>
+
+                    <hr>
+
+                    <h3>Current Booking Status</h3>
+
+                    <p>
+                        <span class="booking-status status-{{ booking.status|lower }}">
+                            {{ booking.status }}
+                        </span>
+                    </p>
+
+                    {% if booking.status == 'Pending' %}
+
+                        <div class="notification alert-pending">
+                            <strong>⏳ Booking Pending</strong>
+                            <p>Your request has been received. Please wait for admin approval.</p>
+                        </div>
+
+                    {% elif booking.status == 'Approved' %}
+
+                        <div class="notification alert-success">
+                            <strong>✅ Booking Approved!</strong>
+                            <p>Your water booking has been approved.</p>
+                        </div>
+
+                    {% elif booking.status == 'Rejected' %}
+
+                        <div class="notification alert-emergency">
+                            <strong>❌ Booking Rejected</strong>
+                            <p>Your booking request has been rejected. Please contact the administrator for details.</p>
+                        </div>
+
+                    {% elif booking.status == 'Delivered' %}
+
+                        <div class="notification alert-success">
+                            <strong>🎉 Water Delivered Successfully!</strong>
+                            <p>Your water delivery has been marked as completed.</p>
+                        </div>
+
+                    {% endif %}
+
+                    <hr>
+
+                    <h3>🚛 Tanker Delivery Details</h3>
 
                     {% if booking.tanker_number %}
+
                         <p><strong>Assigned Tanker:</strong> {{ booking.tanker_number }}</p>
+
                         <p><strong>Delivery Date:</strong> {{ booking.scheduled_date }}</p>
+
                         <p><strong>Delivery Time:</strong> {{ booking.scheduled_time }}</p>
+
+                    {% else %}
+
+                        <p>🚛 Tanker has not been assigned yet.</p>
+                        <p>Delivery details will appear here after scheduling.</p>
+
                     {% endif %}
+
+                    <p style="margin-top:20px;">
+                        <strong>Note:</strong> Check this page again to see the latest booking status and delivery details.
+                    </p>
 
                 {% else %}
 
-                    <p>No booking found with this Booking ID.</p>
+                    <div class="notification alert-emergency">
+                        <strong>Booking Not Found!</strong>
+                        <p>No booking found with this Booking ID. Please check your ID and try again.</p>
+                    </div>
 
                 {% endif %}
 
             {% endif %}
 
-            <p><a href="/">Back to Home</a></p>
+            <p style="margin-top:20px;">
+                <a href="/">Back to Home</a>
+            </p>
 
         </section>
 
