@@ -3,9 +3,9 @@ from flask import Flask, render_template, request, redirect, jsonify
 import sqlite3
 from ai_model import predict_water_demand
 from telegram_config import send_telegram_notification
-
+from database import create_database
 app = Flask(__name__)
-
+create_database()
 
 def get_db_connection():
     conn = sqlite3.connect("water_system.db")
